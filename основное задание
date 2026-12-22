@@ -1,0 +1,46 @@
+from math import isfinite
+
+class Figure:
+    def __init__(self, a, b, c):
+        self.a, self.b, self.c = map(float, (a, b, c))
+        if not all(isfinite(x) and x > 0 for x in (self.a, self.b, self.c)):
+            raise ValueError("Размеры фигуры должны быть положительными конечными числами")
+
+    def calculate_volume(self):
+        return self.a * self.b * self.c
+
+    def __sub__(self, other):
+        if type(self) is not type(other):
+            raise TypeError("Вычитать можно только объекты одного класса")
+        return self.calculate_volume() - other.calculate_volume()
+
+ 
+class HollowFigure(Figure):
+    def __init__(self, a, b, c, d):
+        super().__init__(a, b, c)
+        self.d = int(d)
+        if not 0 <= self.d <= min(self.a, self.b, self.c):
+            raise ValueError("d должно быть от 0 до минимального размера фигуры")
+
+    def calculate_volume(self):
+        inside = (self.a - self.d) * (self.b - self.d) * (self.c - self.d)
+        return super().calculate_volume() - inside
+
+class FigureArray(Figure):
+    def __init__(self, a, b, c, count):
+        super().__init__(a, b, c)
+        if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
+            raise ValueError("Количество фигур должно быть положительным целым числом")
+        self.count = count
+
+    def calculate_volume(self):
+        return super().calculate_volume() * self.count
+
+figure = Figure(3, 4, 5)
+hollow = HollowFigure(3, 4, 5, 1)
+figures = FigureArray(3, 4, 5, 4)
+
+print(f"Объём фигуры: {figure.calculate_volume():g}")
+print(f"Объём тела с полостью: {hollow.calculate_volume():g}")
+print(f"Суммарный объём 4 фигур: {figures.calculate_volume():g}")
+print(f"Разность объёмов тел с полостью: {hollow - HollowFigure(2, 3, 4, 1):g}")
