@@ -1,0 +1,70 @@
+import csv
+import random
+import xml.etree.ElementTree as ET
+
+
+class Lab:
+    def __init__(self):
+        self.currency_data = ET.parse("валюта.xml").getroot()
+        with open("книги.csv", newline="") as file:
+            self.books = list(csv.reader(file, delimiter=";"))[1:]
+
+    def count_long_titles(self):
+        count = 0
+        for book in self.books:
+            if len(book[1]) > 30:
+                count += 1
+        print("Названий длиннее 30 символов:", count)
+
+    def search_books(self):
+        author = input("Введите автора книги: ").strip().casefold()
+        found = []
+        for book in self.books:
+            price = float(book[7].replace(",", "."))
+            if author and author in book[4].casefold() and price >= 150:
+                found.append(book)
+        for number, book in enumerate(found, 1):
+            print(f'{number}. {book[4]} — {book[1]} ({book[7]} руб.)')
+
+    def write_bibliography(self):
+        books = random.sample(self.books, 20)
+        with open("библиография.txt", "w", encoding="utf-8") as file:
+            for number, book in enumerate(books, 1):
+                year = book[6].split()[0].split(".")[-1]
+                file.write(f"{number}. {book[4]}. {book[1]} - {year}\n")
+
+    def show_currency_info(self):
+        total_value = 0
+        currencies = self.currency_data.findall("Valute")
+        for currency in currencies:
+            value = currency.findtext("Value").replace(",", ".")
+            total_value += float(value)
+        print("Среднее значение Value:", total_value / len(currencies))
+
+    def write_tags(self):
+        tags = set()
+        for book in self.books:
+            for tag in book[12].split("#"):
+                tag = tag.strip()
+                if tag:
+                    tags.add(tag)
+        popular_books = self.get_popular_books()
+        with open("теги.txt", "w") as file:
+            file.write("20 САМЫХ ПОПУЛЯРНЫХ КНИГ\n")
+            for number, book in enumerate(popular_books, 1):
+                file.write(f"{number}. {book[1]} — {book[3]}, выдач: {book[8]}\n")
+            file.write("\nТЕГИ\n")
+            for tag in tags:
+                file.write(f"{tag}\n")
+
+    def get_popular_books(self):
+        return sorted(self.books, key=lambda book: int(book[8]),reverse=True)[:20]
+
+    def run(self):
+        self.count_long_titles()
+        self.search_books()
+        self.write_bibliography()
+        self.show_currency_info()
+        self.write_tags() 
+
+Lab().run()
